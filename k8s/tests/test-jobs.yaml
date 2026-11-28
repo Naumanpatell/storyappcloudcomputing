@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: test-concurrent
+  namespace: storyapp
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: { role: tester }
+    spec:
+      restartPolicy: Never
+      imagePullSecrets: [{ name: regcred }]
+      containers:
+        - name: test
+          image: storyapp:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "test_concurrent.py", "http://api:8000", "5"]
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadtest
+  namespace: storyapp
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels: { role: tester }
+    spec:
+      restartPolicy: Never
+      imagePullSecrets: [{ name: regcred }]
+      containers:
+        - name: loadtest
+          image: storyapp:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "loadtest.py", "--url", "http://api:8000",
+                    "--requests", "60", "--users", "10", "--stories", "10",
+                    "--label", "CLUSTER replicas=? fake_delay=?", "--csv", "/tmp/results.csv"]

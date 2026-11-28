@@ -1,0 +1,4 @@
+time,label,requests,users,stories,fake_delay,completed,failed,window_s,throughput_req_s,turns_per_min,error_rate_pct,p50_s,p95_s,max_s,median_queue_wait_s,median_writers_s,median_continuity_s,median_commit_s,conflict_retries,distinct_agent_replicas
+2026-11-27T23:25:50,LOCAL 1 replica(s)/role,30,10,10,1,30,0,39.82,0.753,45.2,0.0,10.131,20.263,20.275,0.001,9.106,1.013,0.001,8,4
+2026-11-27T23:26:18,LOCAL 2 replica(s)/role,30,10,10,1,30,0,19.54,1.535,92.1,0.0,5.076,10.139,10.144,0.001,4.046,1.014,0.001,6,8
+2026-11-27T23:26:41,LOCAL 3 replica(s)/role,30,10,10,1,30,0,14.52,2.066,123.9,0.0,3.743,7.107,7.113,0.001,2.718,1.014,0.001,8,12

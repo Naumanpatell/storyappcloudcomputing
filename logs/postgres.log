@@ -1,0 +1,7 @@
+2026-11-27 23:40:54.961 GMT [12796] LOG:  starting PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit
+2026-11-27 23:40:54.965 GMT [12796] LOG:  listening on IPv6 address "::1", port 5432
+2026-11-27 23:40:54.965 GMT [12796] LOG:  listening on IPv4 address "127.0.0.1", port 5432
+2026-11-27 23:40:55.014 GMT [7692] LOG:  database system was shut down at 2026-11-27 23:40:54 GMT
+2026-11-27 23:40:55.038 GMT [12796] LOG:  database system is ready to accept connections
+2026-11-27 23:45:55.003 GMT [17224] LOG:  checkpoint starting: time
+2026-11-27 23:46:03.624 GMT [17224] LOG:  checkpoint complete: wrote 83 buffers (0.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=8.577 s, sync=0.026 s, total=8.621 s; sync files=54, longest=0.002 s, average=0.001 s; distance=285 kB, estimate=285 kB; lsn=0/1E666F0, redo lsn=0/1E666B8

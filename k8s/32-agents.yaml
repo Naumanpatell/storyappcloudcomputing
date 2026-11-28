@@ -1,0 +1,131 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-plot
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-plot }
+  template:
+    metadata:
+      labels: { app: agent-plot, tier: agent }
+    spec:
+      imagePullSecrets: [{ name: regcred }]
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
+            labelSelector: { matchLabels: { app: agent-plot } } }
+      containers:
+        - name: agent
+          image: storyapp
+          imagePullPolicy: IfNotPresent
+          command: ["python", "agent.py"]
+          envFrom: [{ configMapRef: { name: storyapp-config } }]
+          env:
+            - { name: ROLE, value: plot }
+            - name: OPENAI_API_KEY
+              valueFrom: { secretKeyRef: { name: storyapp-secrets, key: OPENAI_API_KEY, optional: true } }
+          ports: [{ name: health, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: health }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-character
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-character }
+  template:
+    metadata:
+      labels: { app: agent-character, tier: agent }
+    spec:
+      imagePullSecrets: [{ name: regcred }]
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
+            labelSelector: { matchLabels: { app: agent-character } } }
+      containers:
+        - name: agent
+          image: storyapp
+          imagePullPolicy: IfNotPresent
+          command: ["python", "agent.py"]
+          envFrom: [{ configMapRef: { name: storyapp-config } }]
+          env:
+            - { name: ROLE, value: character }
+            - name: OPENAI_API_KEY
+              valueFrom: { secretKeyRef: { name: storyapp-secrets, key: OPENAI_API_KEY, optional: true } }
+          ports: [{ name: health, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: health }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-dialogue
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-dialogue }
+  template:
+    metadata:
+      labels: { app: agent-dialogue, tier: agent }
+    spec:
+      imagePullSecrets: [{ name: regcred }]
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
+            labelSelector: { matchLabels: { app: agent-dialogue } } }
+      containers:
+        - name: agent
+          image: storyapp
+          imagePullPolicy: IfNotPresent
+          command: ["python", "agent.py"]
+          envFrom: [{ configMapRef: { name: storyapp-config } }]
+          env:
+            - { name: ROLE, value: dialogue }
+            - name: OPENAI_API_KEY
+              valueFrom: { secretKeyRef: { name: storyapp-secrets, key: OPENAI_API_KEY, optional: true } }
+          ports: [{ name: health, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: health }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-continuity
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: agent-continuity }
+  template:
+    metadata:
+      labels: { app: agent-continuity, tier: agent }
+    spec:
+      imagePullSecrets: [{ name: regcred }]
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
+            labelSelector: { matchLabels: { app: agent-continuity } } }
+      containers:
+        - name: agent
+          image: storyapp
+          imagePullPolicy: IfNotPresent
+          command: ["python", "agent.py"]
+          envFrom: [{ configMapRef: { name: storyapp-config } }]
+          env:
+            - { name: ROLE, value: continuity }
+            - name: OPENAI_API_KEY
+              valueFrom: { secretKeyRef: { name: storyapp-secrets, key: OPENAI_API_KEY, optional: true } }
+          ports: [{ name: health, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: health }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
