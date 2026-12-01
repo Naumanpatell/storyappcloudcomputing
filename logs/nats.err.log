@@ -1,25 +1,37 @@
-[23240] 2026/11/27 23:40:55.457571 [INF] Starting nats-server
-[23240] 2026/11/27 23:40:55.459231 [INF]   Version:  2.15.3
-[23240] 2026/11/27 23:40:55.459762 [INF]   Git:      [2a9066e]
-[23240] 2026/11/27 23:40:55.459762 [INF]   Name:     NDHWLQEW5IZT5E5N7H52MCKKGWPS77JYYFQJA3SSUDUUOMRWKKSL7FGD
-[23240] 2026/11/27 23:40:55.460302 [INF]   Node:     I87rm7KL
-[23240] 2026/11/27 23:40:55.460837 [INF]   ID:       NDHWLQEW5IZT5E5N7H52MCKKGWPS77JYYFQJA3SSUDUUOMRWKKSL7FGD
-[23240] 2026/11/27 23:40:55.464485 [INF] Starting http monitor on 0.0.0.0:8222
-[23240] 2026/11/27 23:40:55.465023 [INF] Starting JetStream
-[23240] 2026/11/27 23:40:55.466078 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __
-[23240] 2026/11/27 23:40:55.466078 [INF]  _ | | __|_   _/ __|_   _| _ \ __| /_\ |  \/  |
-[23240] 2026/11/27 23:40:55.466078 [INF] | || | _|  | | \__ \ | | |   / _| / _ \| |\/| |
-[23240] 2026/11/27 23:40:55.466078 [INF]  \__/|___| |_| |___/ |_| |_|_\___/_/ \_\_|  |_|
-[23240] 2026/11/27 23:40:55.466078 [INF] 
-[23240] 2026/11/27 23:40:55.466619 [INF]          https://docs.nats.io/jetstream
-[23240] 2026/11/27 23:40:55.466619 [INF] 
-[23240] 2026/11/27 23:40:55.466619 [INF] ---------------- JETSTREAM ----------------
-[23240] 2026/11/27 23:40:55.466619 [INF]   Strict:          true
-[23240] 2026/11/27 23:40:55.466619 [INF]   Max Memory:      23.58 GB
-[23240] 2026/11/27 23:40:55.466619 [INF]   Max Storage:     1.00 TB
-[23240] 2026/11/27 23:40:55.466619 [INF]   Store Directory: "C:\Users\nmp21\AppData\Local\storyapp-tools\nats-data\jetstream"
-[23240] 2026/11/27 23:40:55.466619 [INF]   API Level:       5
-[23240] 2026/11/27 23:40:55.466619 [INF] -------------------------------------------
-[23240] 2026/11/27 23:40:55.467652 [INF] Took 2.6293ms to start JetStream
-[23240] 2026/11/27 23:40:55.468170 [INF] Listening for client connections on 0.0.0.0:4222
-[23240] 2026/11/27 23:40:55.491102 [INF] Server is ready
+[21020] 2026/11/28 17:29:14.465464 [INF] Starting nats-server
+[21020] 2026/11/28 17:29:14.466553 [INF]   Version:  2.15.3
+[21020] 2026/11/28 17:29:14.467082 [INF]   Git:      [2a9066e]
+[21020] 2026/11/28 17:29:14.467082 [INF]   Name:     NCCGSVUTFYGSR2FSFHXCF4NKMUZZ6JXX7HMOVKPFRY2EV266PUMDTDHA
+[21020] 2026/11/28 17:29:14.467624 [INF]   Node:     59u1cOq2
+[21020] 2026/11/28 17:29:14.468147 [INF]   ID:       NCCGSVUTFYGSR2FSFHXCF4NKMUZZ6JXX7HMOVKPFRY2EV266PUMDTDHA
+[21020] 2026/11/28 17:29:14.470245 [INF] Starting http monitor on 0.0.0.0:8222
+[21020] 2026/11/28 17:29:14.470769 [INF] Starting JetStream
+[21020] 2026/11/28 17:29:14.472847 [INF]     _ ___ _____ ___ _____ ___ ___   _   __  __
+[21020] 2026/11/28 17:29:14.473371 [INF]  _ | | __|_   _/ __|_   _| _ \ __| /_\ |  \/  |
+[21020] 2026/11/28 17:29:14.473371 [INF] | || | _|  | | \__ \ | | |   / _| / _ \| |\/| |
+[21020] 2026/11/28 17:29:14.473371 [INF]  \__/|___| |_| |___/ |_| |_|_\___/_/ \_\_|  |_|
+[21020] 2026/11/28 17:29:14.473371 [INF] 
+[21020] 2026/11/28 17:29:14.473371 [INF]          https://docs.nats.io/jetstream
+[21020] 2026/11/28 17:29:14.473896 [INF] 
+[21020] 2026/11/28 17:29:14.473896 [INF] ---------------- JETSTREAM ----------------
+[21020] 2026/11/28 17:29:14.473896 [INF]   Strict:          true
+[21020] 2026/11/28 17:29:14.473896 [INF]   Max Memory:      23.58 GB
+[21020] 2026/11/28 17:29:14.474425 [INF]   Max Storage:     1.00 TB
+[21020] 2026/11/28 17:29:14.474425 [INF]   Store Directory: "C:\Users\nmp21\AppData\Local\storyapp-tools\nats-data\jetstream"
+[21020] 2026/11/28 17:29:14.474425 [INF]   API Level:       5
+[21020] 2026/11/28 17:29:14.474425 [INF] -------------------------------------------
+[21020] 2026/11/28 17:29:14.475477 [INF]   Starting restore for stream '$G > TASKS'
+[21020] 2026/11/28 17:29:14.475477 [INF]   Starting restore for stream '$G > REQUESTS'
+[21020] 2026/11/28 17:29:14.475477 [INF]   Starting restore for stream '$G > EVENTS'
+[21020] 2026/11/28 17:29:14.477065 [INF]   Restored 0 messages for stream '$G > TASKS' in 2ms
+[21020] 2026/11/28 17:29:14.477065 [INF]   Recovering 4 consumers for stream - '$G > TASKS'
+[21020] 2026/11/28 17:29:14.477065 [INF]   Restored 1 messages for stream '$G > EVENTS' in 1ms
+[21020] 2026/11/28 17:29:14.483046 [INF]   Restored 0 messages for stream '$G > REQUESTS' in 8ms
+[21020] 2026/11/28 17:29:14.483551 [INF]   Recovering 1 consumers for stream - '$G > REQUESTS'
+[21020] 2026/11/28 17:29:14.484074 [INF] Took 12.7628ms to start JetStream
+[21020] 2026/11/28 17:29:14.484074 [INF] Listening for client connections on 0.0.0.0:4222
+[21020] 2026/11/28 17:29:14.502003 [INF] Server is ready
+[21020] 2026/11/28 21:51:47.188707 [INF] Initiating Shutdown...
+[21020] 2026/11/28 21:51:47.189491 [INF] Initiating JetStream Shutdown...
+[21020] 2026/11/28 21:51:47.242782 [INF] JetStream Shutdown
+[21020] 2026/11/28 21:51:47.243559 [INF] Server Exiting..

@@ -31,13 +31,19 @@ async def concurrency_test(c):
     async def one(i):
         s = time.time()
         r = await c.post(f"/stories/{sid}/continue", json={"prompt": f"user {i} idea", "user": f"user{i}"})
-        return r.status_code, r.json(), time.time() - s
+        try:
+            body = r.json()
+        except ValueError:
+            body = {"error": r.text}
+        return r.status_code, body, time.time() - s
 
     results = await asyncio.gather(*(one(i) for i in range(N)))
     total = time.time() - t0
 
     for code, body, dt in results:
         print(code, f"v{body.get('version')}", f"attempts={body.get('attempts')}", f"{dt:.1f}s", body.get("agents", ""))
+        if code != 200:
+            print("  error:", body)
     story = (await c.get(f"/stories/{sid}")).json()
     versions = sorted(b.get("version") for code, b, _ in results if code == 200)
     print(f"\nfinal version {story['version']}, committed versions {versions}")
@@ -58,6 +64,8 @@ async def duplicate_test(c):
 
     for r in responses:
         print(r.status_code, f"v{r.json().get('version')}", f"duplicate={r.json().get('duplicate', False)}")
+        if r.status_code != 200:
+            print("  error:", r.text)
     story = (await c.get(f"/stories/{sid}")).json()
     print(f"final version {story['version']}")
     assert all(r.status_code == 200 for r in responses), "a duplicate request failed"
