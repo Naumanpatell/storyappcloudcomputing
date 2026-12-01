@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkwell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Theme: warm dark editorial. Change these to re-colour the page. */
+  :root {
+    --ink: #0a0a0a;          /* page background */
+    --field: #171719;        /* input surfaces */
+    --field-line: #2a2a2e;   /* input borders */
+    --paper: #151517;        /* reader card, covers */
+    --paper-line: #242428;   /* card borders */
+    --line: #222225;         /* hairlines */
+    --cream: #f3efea;        /* main text */
+    --dim: #8f8980;          /* secondary text */
+    --faint: #5c5852;        /* placeholders, empty states */
+    --ember: #e05a2b;        /* burnt orange */
+    --ember-hover: #c94c20;
+    --on-ember: #faf8f5;
+    --ring: 0 0 0 3px rgba(224, 90, 43, 0.35);
+    --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin: 0; background: var(--ink); color: var(--cream); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ember); color: var(--on-ember); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* Uppercase mono is reserved for small status/version metadata only. */
+  .meta { font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .meta b { color: var(--ember); font-weight: 500; }
+  .heading { font: 600 14px/1.3 var(--sans); color: var(--cream); margin: 0 0 16px; }
+  .heading .num { color: var(--ember); font-weight: 500; margin-right: 8px; font-variant-numeric: tabular-nums; }
+  .hint { color: var(--dim); font-size: 13px; }
+
+  /* Top bar */
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .brand { font: 400 26px/1 var(--serif); letter-spacing: -0.01em; }
+  .brand i { color: var(--ember); font-style: normal; }
+
+  /* Hero */
+  .hero { padding: 72px 0 56px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+  .hero h1 { font: 400 clamp(3rem, 8vw, 6.6rem)/0.92 var(--serif); letter-spacing: -0.03em; margin: 0; }
+  .hero h1 em { color: var(--ember); }
+  .hero p { color: var(--dim); margin: 0; max-width: 380px; }
+  .roles { margin-top: 18px; font: italic 400 1.15rem/1.4 var(--serif); color: var(--cream); }
+  .roles span { color: var(--ember); padding: 0 6px; font-style: normal; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; gap: 24px; padding: 48px 0 40px; } }
+
+  /* Fields */
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field > span { font: 500 12.5px/1 var(--sans); color: var(--dim); }
+  input, textarea {
+    width: 100%; font: inherit; color: var(--cream); background: var(--field);
+    border: 1px solid var(--field-line); border-radius: 6px; padding: 11px 14px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder { color: var(--faint); }
+  input:hover, textarea:hover { border-color: #3a3a40; }
+  input:focus-visible, textarea:focus-visible { border-color: var(--ember); box-shadow: var(--ring); }
+  input:disabled, textarea:disabled { opacity: 0.6; }
+
+  /* Primary button */
+  .btn {
+    font: 600 14px/1 var(--sans); cursor: pointer; border: 1px solid transparent; border-radius: 5px;
+    padding: 12px 20px; background: var(--ember); color: var(--on-ember); flex: 0 0 auto;
+    transition: background .15s, box-shadow .15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--ember-hover); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--ember); }
+  .btn:disabled { background: #3a2a22; color: #9c8f84; cursor: not-allowed; }
+
+  /* Start a story */
+  .controls { padding: 36px 0 8px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 44px; }
+  .create { display: flex; flex-direction: column; gap: 16px; }
+  .field.big > label { font: 400 clamp(1.5rem, 3vw, 2rem)/1.2 var(--serif); color: var(--cream); margin-bottom: 8px; }
+  .big-row { display: flex; gap: 12px; align-items: stretch; }
+  .big-row input { flex: 1; font: 400 clamp(1.2rem, 2.2vw, 1.5rem)/1.3 var(--serif); padding: 18px 20px; border-radius: 8px; }
+  .big-row .btn { padding: 0 30px; font-size: 15px; border-radius: 8px; }
+  @media (max-width: 640px) { .big-row { flex-direction: column; } .big-row .btn { padding: 16px; } }
+  .join { border-top: 1px solid var(--line); padding-top: 20px; }
+  .join .heading { color: var(--dim); font-weight: 500; font-size: 13px; }
+
+  /* Story covers shelf */
+  .shelf { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 14px; margin: 0 -4px; scroll-snap-type: x proximity;
+           scrollbar-width: thin; scrollbar-color: var(--paper-line) transparent; }
+  .cover {
+    position: relative; flex: 0 0 230px; min-height: 172px; scroll-snap-align: start;
+    display: flex; flex-direction: column; text-align: left; cursor: pointer;
+    background: linear-gradient(160deg, #1b1b1e, var(--paper) 60%); color: var(--cream);
+    border: 1px solid var(--paper-line); border-radius: 4px 8px 8px 4px; padding: 18px 18px 14px 26px;
+    font: inherit; transition: transform .2s, border-color .2s, box-shadow .2s;
+  }
+  .cover::before { /* the spine */
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; border-radius: 4px 0 0 4px;
+    background: linear-gradient(90deg, #2a2a2e, #1e1e21); border-right: 1px solid #0f0f10;
+  }
+  .cover:hover { transform: translateY(-3px); border-color: #3a3a40; box-shadow: 0 14px 30px -18px rgba(0,0,0,.9); }
+  .cover:focus-visible { outline: none; box-shadow: var(--ring); }
+  .cover.active { border-color: var(--ember); }
+  .cover.active::before { background: var(--ember); border-right-color: var(--ember-hover); }
+  .cover-title { display: block; font: 400 1.4rem/1.1 var(--serif); margin: 0 0 10px; letter-spacing: -0.01em; }
+  .cover-excerpt { font: italic 400 0.98rem/1.4 var(--serif); color: var(--dim); margin: 0;
+             display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cover-foot { margin-top: auto; padding-top: 14px; display: flex; justify-content: space-between; }
+  .shelf.small .cover { flex-basis: 180px; min-height: 118px; padding: 14px 14px 10px 22px; }
+  .shelf.small .cover-title { font-size: 1.12rem; margin-bottom: 6px; }
+  .shelf.small .cover-excerpt { font-size: 0.88rem; -webkit-line-clamp: 2; line-clamp: 2; }
+  .shelf.small .cover-foot { padding-top: 10px; }
+  .shelf-empty { color: var(--faint); font: italic 1.1rem var(--serif); padding: 12px 0 20px; }
+
+  /* Divider */
+  .divider { display: flex; align-items: center; gap: 16px; margin: 24px 0 40px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .divider span { font: italic 400 1.1rem/1 var(--serif); color: var(--dim); }
+
+  /* Reading area */
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; align-items: start; }
+  @media (max-width: 1000px) { .main { grid-template-columns: 1fr; gap: 40px; } }
+
+  .reader { background: var(--paper); border: 1px solid var(--paper-line); border-radius: 8px;
+            padding: clamp(24px, 5vw, 48px); box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 24px 60px -30px rgba(0,0,0,0.8); }
+  .story-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .story-title { font: 400 clamp(2.2rem, 5vw, 3.4rem)/1.02 var(--serif); letter-spacing: -0.02em; margin: 14px 0 0; }
+  .live { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #3a3a3a; flex: 0 0 auto; }
+  .dot.on { background: var(--ember); animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(224,90,43,.6); } 100% { box-shadow: 0 0 0 10px rgba(224,90,43,0); } }
+
+  .story { margin: 32px 0 0; max-height: 64vh; overflow-y: auto; padding-right: 8px;
+           scrollbar-width: thin; scrollbar-color: var(--paper-line) transparent; }
+
+  /* A block = one passage, with its margin note */
+  .block { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 28px; }
+  .prose { font: 400 clamp(1.2rem, 2vw, 1.4rem)/1.7 var(--serif); color: var(--cream); max-width: 62ch;
+           hanging-punctuation: first; font-feature-settings: "kern", "liga"; }
+  .prose p { margin: 0 0 1.05em; }
+  .prose p.lead::first-letter {
+    float: left; font-size: 3.55em; line-height: 0.78; margin: 0.06em 0.12em 0 0; color: var(--ember);
+  }
+  .caret { display: inline-block; width: 2px; height: 1em; background: var(--ember); margin-left: 3px;
+           vertical-align: -0.14em; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .note { position: relative; text-align: right; padding-top: 0.55rem; font: 13px/1.3 var(--sans); outline: none; cursor: default; }
+  .note .who { display: block; color: var(--cream); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note .ver { font: 500 10.5px/1.6 var(--mono); color: var(--ember); letter-spacing: 0.1em; }
+  .note.opening .who { color: var(--dim); font-weight: 400; font-style: italic; }
+  .note::after { /* a small rule that ties the note to its passage */
+    content: ""; position: absolute; right: -15px; top: 0.75rem; width: 1px; height: calc(100% - 1.6rem);
+    background: var(--paper-line); transition: background .2s;
+  }
+  .block:hover .note::after, .note:focus::after { background: var(--ember); }
+  .tip { position: absolute; right: 0; top: calc(100% - 4px); z-index: 5; width: 250px; text-align: left;
+         background: #1f1f22; border: 1px solid var(--field-line); border-radius: 6px; padding: 10px 12px;
+         box-shadow: 0 16px 30px -16px #000; opacity: 0; pointer-events: none; transform: translateY(4px);
+         transition: opacity .15s, transform .15s; }
+  .tip small { display: block; font: 500 10.5px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+  .tip q { font: italic 400 1.05rem/1.35 var(--serif); color: var(--cream); quotes: "\201C" "\201D"; }
+  .note:hover .tip, .note:focus .tip { opacity: 1; transform: none; }
+  @media (max-width: 700px) {
+    .block { grid-template-columns: 1fr; gap: 2px; }
+    .note { text-align: left; display: flex; gap: 10px; align-items: baseline; padding-top: 0; }
+    .note .who { display: inline; }
+    .note::after { display: none; }
+    .tip { left: 0; right: auto; top: 100%; }
+  }
+  .empty { color: var(--dim); font: italic 400 1.3rem/1.5 var(--serif); padding: 40px 0; }
+
+  /* Composer */
+  .compose { margin-top: 28px; border-top: 1px solid var(--paper-line); padding-top: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .compose textarea { font: 400 1.2rem/1.5 var(--serif); resize: vertical; min-height: 96px; }
+  .compose .row { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; }
+  .compose .row .field { flex: 0 1 220px; }
+  .compose .row .grow { flex: 1; text-align: right; align-self: center; }
+  .error { color: #ff8a5c; font-size: 13px; }
+  kbd { font: 500 11px/1 var(--mono); border: 1px solid var(--field-line); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; color: var(--cream); }
+
+  /* Agents at work */
+  .crew { border: 1px solid var(--paper-line); border-radius: 6px; background: #121214; padding: 14px 16px; }
+  .crew-head { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .crew-row { display: grid; grid-template-columns: 14px 104px 1fr; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .crew-row .name { font-weight: 500; }
+  .crew-row .status { color: var(--dim); }
+  .crew-row.active .status { color: var(--cream); }
+  .crew-row.done .status { color: var(--dim); }
+  .tick { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #3a3a40; display: grid; place-items: center; }
+  .crew-row.active .tick { border-color: var(--ember); }
+  .crew-row.active .tick::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ember); animation: pulse 1.4s ease-out infinite; }
+  .crew-row.done .tick { background: var(--ember); border-color: var(--ember); }
+  .crew-row.done .tick::after { content: ""; width: 4px; height: 7px; border: solid var(--on-ember); border-width: 0 1.5px 1.5px 0; transform: translate(0, -1px) rotate(45deg); }
+  .pen { display: inline-block; letter-spacing: 1px; }
+  .pen i { font-style: normal; animation: blink 1.2s infinite; }
+  .pen i:nth-child(2) { animation-delay: .2s; } .pen i:nth-child(3) { animation-delay: .4s; }
+
+  /* Sidebar */
+  .side { display: flex; flex-direction: column; gap: 36px; }
+  .side section { border-top: 1px solid var(--line); padding-top: 16px; }
+  .side .heading { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .side .count { font: 500 12px/1.3 var(--mono); color: var(--ember); }
+  .char { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .char b { display: block; font: 400 1.2rem/1.25 var(--serif); }
+  .char span { color: var(--dim); font-size: 13px; }
+  .facts { list-style: none; margin: 0; padding: 0; counter-reset: f; }
+  .facts li { counter-increment: f; display: grid; grid-template-columns: 28px 1fr; padding: 9px 0; color: var(--dim); font-size: 13px; border-bottom: 1px solid var(--line); }
+  .facts li::before { content: counter(f, decimal-leading-zero); font: 500 11px/1.9 var(--mono); color: var(--ember); }
+  .side .none { color: var(--faint); font: italic 1rem var(--serif); padding-top: 4px; }
+  .agent { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; text-transform: capitalize; }
+  .agent small { color: var(--dim); font: 400 12px/1.4 var(--mono); text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .placeholder { padding: 80px 0; text-align: center; }
+  .placeholder p { font: italic 400 clamp(1.6rem, 3vw, 2.2rem)/1.3 var(--serif); color: var(--dim); margin: 0; }
+
+  .site-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 96px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+  .site-foot .brand { font-size: 18px; color: var(--cream); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+const REDUCED_MOTION = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: { "Content-Type": "application/json" },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `Request failed (${r.status})`);
+  return data;
+}
+
+// Straight quotes -> typographic quotes, for display only.
+function smartQuotes(text) {
+  return (text || "")
+    .replace(/(^|[\s(\[{—–-])"/g, "$1“")
+    .replace(/"/g, "”")
+    .replace(/(^|[\s(\[{—–-])'/g, "$1‘")
+    .replace(/'/g, "’")
+    .replace(/\.\.\./g, "…")
+    .replace(/ -- /g, " — ");
+}
+
+// Title = first ~6 words of the idea, capitalised, without trailing punctuation.
+function makeTitle(idea) {
+  const words = idea.trim().split(/\s+/);
+  let t = words.slice(0, 6).join(" ").replace(/[\s.,;:!?…"'-]+$/, "");
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return (words.length > 6 ? t + "…" : t) || "Untitled";
+}
+
+function savedName() {
+  try { return localStorage.getItem("sf-name") || ""; } catch { return ""; }
+}
+
+function ago(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (!isFinite(s) || s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
+// Split the story into blocks: the opening, then one block per committed passage.
+function buildBlocks(content, events) {
+  content = content || "";
+  if (!events?.length) return content ? [{ key: "open", text: content, opening: true }] : [];
+  const joined = events.map(e => e.passage).join("\n\n");
+  if (!content.endsWith(joined)) return [{ key: "all", text: content }]; // fallback: no notes
+  const opening = content.slice(0, content.length - joined.length).trim();
+  const blocks = opening ? [{ key: "open", text: opening, opening: true }] : [];
+  for (const e of events) blocks.push({ key: `v${e.version}`, ...e, text: e.passage });
+  return blocks;
+}
+
+function Hero() {
+  const roles = ["Plot", "Character", "Dialogue", "Continuity"];
+  return (
+    <>
+      <nav>
+        <div className="brand">Inkwell<i>.</i></div>
+        <span className="hint">Multi-agent fiction</span>
+      </nav>
+      <header className="hero">
+        <h1>Stories, written <em>together.</em></h1>
+        <div>
+          <p>You give the prompt. Four AI agents write the next passage, check it against everything
+             that came before, and send it to every reader live.</p>
+          <div className="roles">
+            {roles.map((r, i) => <React.Fragment key={r}>{i > 0 && <span>·</span>}{r}</React.Fragment>)}
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}
+
+function Controls({ stories, currentId, onPick, onStart }) {
+  const [idea, setIdea] = useState("");
+  const [run, setRun] = useState(null); // { start, done } while the agents write the opening
+  const [error, setError] = useState("");
+  const busy = !!run && !run.done;
+  const shelf = stories.filter(s => s.version > 0);
+
+  const start = async (e) => {
+    e.preventDefault();
+    if (!idea.trim() || busy) return;
+    setError(""); setRun({ start: Date.now(), done: false });
+    try {
+      await onStart(idea.trim(), () => setRun(r => r && { ...r, done: true }));
+      setIdea("");
+      setTimeout(() => setRun(null), 1400);
+    } catch (err) { setError(err.message); setRun(null); }
+  };
+
+  return (
+    <div className="controls">
+      <form className="create" onSubmit={start}>
+        <div className="field big">
+          <label htmlFor="idea">What's your story about?</label>
+          <div className="big-row">
+            <input id="idea" placeholder="A lighthouse keeper finds a letter from her missing brother…"
+                   value={idea} onChange={e => setIdea(e.target.value)} disabled={busy} autoFocus />
+            <button className="btn" disabled={busy || !idea.trim()}>{busy ? "Writing…" : "Write it"}</button>
+          </div>
+        </div>
+        {run && <Crew start={run.start} done={run.done} />}
+        {error && <div className="error">{error}</div>}
+      </form>
+      <div className="join">
+        <h2 className="heading">Or join one in progress</h2>
+        {shelf.length
+          ? <div className="shelf small" role="list">
+              {shelf.map(s => (
+                <button key={s.id} role="listitem" className={"cover" + (s.id === currentId ? " active" : "")}
+                        onClick={() => onPick(s.id)} aria-pressed={s.id === currentId}>
+                  <span className="cover-title">{s.title}</span>
+                  <span className="cover-excerpt">{s.excerpt ? smartQuotes(s.excerpt) : "A blank page, waiting for its first line."}</span>
+                  <span className="cover-foot">
+                    <span className="meta"><b>v{s.version}</b></span>
+                    <span className="meta">{ago(s.updated_at)}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          : <div className="shelf-empty">Nothing in progress yet. Start the first story above.</div>}
+      </div>
+    </div>
+  );
+}
+
+// Paragraphs of one passage. `caret` puts a blinking cursor after the last word.
+function Prose({ text, lead, caret }) {
+  const paras = smartQuotes(text).split(/\n\n+/).filter(Boolean);
+  if (!paras.length && caret) paras.push("");
+  return (
+    <div className="prose">
+      {paras.map((p, i) => (
+        <p key={i} className={lead && i === 0 ? "lead" : undefined}>
+          {p}{caret && i === paras.length - 1 && <span className="caret" />}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+// Reveals a new passage word by word, as if it is being written.
+function Typewriter({ text, lead, onGrow }) {
+  const tokens = text.split(/(\s+)/);
+  const [n, setN] = useState(REDUCED_MOTION ? tokens.length : 0);
+  useEffect(() => {
+    if (n >= tokens.length) return;
+    const t = setTimeout(() => setN(Math.min(tokens.length, n + 2)), 32);
+    onGrow?.();
+    return () => clearTimeout(t);
+  }, [n]);
+  return <Prose text={tokens.slice(0, n).join("")} lead={lead} caret={n < tokens.length} />;
+}
+
+function Note({ block }) {
+  if (block.opening) return <div className="note opening"><span className="who">Opening</span></div>;
+  if (!block.version) return <div className="note" />;
+  const who = block.author && block.author !== "anon" ? block.author : "Anonymous";
+  return (
+    <div className="note" tabIndex={0} aria-label={`Passage ${block.version}, prompted by ${who}: ${block.prompt}`}>
+      <span className="who">{who}</span>
+      <span className="ver">v{block.version}</span>
+      {block.prompt && <div className="tip"><small>Their prompt</small><q>{smartQuotes(block.prompt)}</q></div>}
+    </div>
+  );
+}
+
+// Staged view of the four agents while a passage is being written.
+// The backend doesn't stream per-agent progress, so the stages are paced on a timer
+// and the panel completes when the real response arrives.
+function Crew({ start, done }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 120); return () => clearInterval(t); }, []);
+  const el = now - start;
+  const writers = [["Plot", 900, "Shaping what happens next"], ["Character", 1400, "Keeping everyone in character"],
+                   ["Dialogue", 1900, "Finding the right words"]];
+  const allDrafted = done || el > 2100;
+  const pen = <span className="pen"><i>.</i><i>.</i><i>.</i></span>;
+  return (
+    <div className="crew" aria-live="polite">
+      <div className="crew-head">
+        <span className="meta">{done ? "Passage committed" : "The agents are writing"}</span>
+        <span className="meta"><b>{(el / 1000).toFixed(1)}s</b></span>
+      </div>
+      {writers.map(([name, at, doing]) => {
+        const finished = done || el > at;
+        return (
+          <div key={name} className={"crew-row " + (finished ? "done" : "active")}>
+            <span className="tick" /><span className="name">{name}</span>
+            <span className="status">{finished ? "Draft ready" : <>{doing}{pen}</>}</span>
+          </div>
+        );
+      })}
+      <div className={"crew-row " + (done ? "done" : allDrafted ? "active" : "")}>
+        <span className="tick" /><span className="name">Continuity</span>
+        <span className="status">{done ? "Checked and approved" : allDrafted ? <>Checking against the story so far{pen}</> : "Waiting for drafts"}</span>
+      </div>
+    </div>
+  );
+}
+
+function StoryView({ story, connected, freshVersion, onContinue }) {
+  const [prompt, setPrompt] = useState("");
+  const [name, setName] = useState(() => { try { return localStorage.getItem("sf-name") || ""; } catch { return ""; } });
+  const [run, setRun] = useState(null); // { start, done } while the agents are writing
+  const [error, setError] = useState("");
+  const storyRef = useRef(null);
+  const busy = !!run && !run.done;
+
+  const blocks = buildBlocks(story.content, story.events);
+
+  const toBottom = useCallback(() => {
+    const el = storyRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, []);
+  useEffect(toBottom, [story.id, blocks.length]);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!prompt.trim() || busy) return;
+    setError(""); setRun({ start: Date.now(), done: false });
+    try { localStorage.setItem("sf-name", name); } catch {}
+    try {
+      await onContinue(prompt.trim(), name.trim() || "anon");
+      setPrompt("");
+      setRun(r => r && { ...r, done: true });
+      setTimeout(() => setRun(null), 1400);
+    } catch (err) { setError(err.message); setRun(null); }
+  };
+
+  return (
+    <article className="reader">
+      <div className="story-head">
+        <span className="meta">Version <b>{story.version}</b></span>
+        <span className="meta live"><span className={"dot" + (connected ? " on" : "")} />{connected ? "Live" : "Offline"}</span>
+      </div>
+      <h2 className="story-title">{story.title}</h2>
+
+      <div className="story" ref={storyRef}>
+        {blocks.length === 0
+          ? <div className="empty">The page is blank. Write the first prompt below.</div>
+          : blocks.map((b, i) => (
+              <div className="block" key={b.key}>
+                <Note block={b} />
+                {b.version && b.version === freshVersion
+                  ? <Typewriter text={b.text} lead={i === 0} onGrow={toBottom} />
+                  : <Prose text={b.text} lead={i === 0} />}
+              </div>
+            ))}
+      </div>
+
+      <form className="compose" onSubmit={submit}>
+        <label className="field"><span>What happens next?</span>
+          <textarea placeholder="A stranger knocks on the door during the storm…"
+                    value={prompt} onChange={e => setPrompt(e.target.value)} disabled={busy}
+                    onKeyDown={e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit(e); }} />
+        </label>
+        <div className="row">
+          <label className="field"><span>Your name</span>
+            <input placeholder="Anonymous" value={name} onChange={e => setName(e.target.value)} disabled={busy} />
+          </label>
+          <span className="grow hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</span>
+          <button className="btn" disabled={busy || !prompt.trim()}>{busy ? "Writing…" : "Continue the story"}</button>
+        </div>
+        {run && <Crew start={run.start} done={run.done} />}
+        {error && <div className="error">{error}</div>}
+      </form>
+    </article>
+  );
+}
+
+function Sidebar({ bible, lastAgents }) {
+  const chars = Object.entries(bible?.characters || {});
+  const facts = bible?.facts || [];
+  return (
+    <aside className="side">
+      <section>
+        <h3 className="heading"><span>Characters</span><span className="count">{String(chars.length).padStart(2, "0")}</span></h3>
+        {chars.length ? chars.map(([n, d]) => <div className="char" key={n}><b>{n}</b><span>{d}</span></div>)
+                      : <div className="none">No one yet.</div>}
+      </section>
+      <section>
+        <h3 className="heading"><span>Story facts</span><span className="count">{String(facts.length).padStart(2, "0")}</span></h3>
+        {facts.length ? <ol className="facts">{facts.map((f, i) => <li key={i}>{smartQuotes(f)}</li>)}</ol>
+                      : <div className="none">Nothing established.</div>}
+      </section>
+      {lastAgents && (
+        <section>
+          <h3 className="heading">Last passage by</h3>
+          {Object.entries(lastAgents).map(([role, info]) => (
+            <div className="agent" key={role}>{role}{info && <small>{String(info)}</small>}</div>
+          ))}
+        </section>
+      )}
+    </aside>
+  );
+}
+
+function App() {
+  const [stories, setStories] = useState([]);
+  const [story, setStory] = useState(null);
+  const [connected, setConnected] = useState(false);
+  const [freshVersion, setFreshVersion] = useState(null);
+  const [lastAgents, setLastAgents] = useState(null);
+
+  const loadList = useCallback(() => api("/stories").then(setStories).catch(() => {}), []);
+  const loadStory = useCallback(async (id) => {
+    const [s, events] = await Promise.all([api(`/stories/${id}`), api(`/stories/${id}/events`).catch(() => [])]);
+    setStory({ ...s, events });
+    return s;
+  }, []);
+
+  useEffect(() => {
+    loadList();
+    const id = Number(new URLSearchParams(location.search).get("story"));
+    if (id) loadStory(id).catch(() => {});
+  }, []);
+
+  // Live updates: the API streams every committed passage for this story.
+  useEffect(() => {
+    if (!story?.id) return;
+    const es = new EventSource(`/stories/${story.id}/live`);
+    es.onopen = () => setConnected(true);
+    es.onerror = () => setConnected(false);
+    es.onmessage = async (e) => {
+      const update = JSON.parse(e.data);
+      setLastAgents(update.agents || null);
+      setFreshVersion(update.version);
+      await loadStory(story.id);
+      loadList();
+    };
+    return () => { es.close(); setConnected(false); };
+  }, [story?.id]);
+
+  const pick = async (id) => {
+    setFreshVersion(null); setLastAgents(null);
+    await loadStory(id);
+    history.replaceState(null, "", `?story=${id}`);
+  };
+
+  // One prompt starts a story: create it, have the agents write the opening, then open it.
+  const startStory = async (idea, onWritten) => {
+    const { id } = await api("/stories", { method: "POST", body: { title: makeTitle(idea), opening: "" } });
+    let res;
+    try {
+      res = await api(`/stories/${id}/continue`, {
+        method: "POST", body: { prompt: idea, user: savedName() || "anon", request_id: crypto.randomUUID() },
+      });
+    } catch (err) {
+      await pick(id); // open the blank story so the prompt can be retried from the reader
+      throw err;
+    }
+    onWritten();
+    await pick(id);
+    setLastAgents(res.agents || null);
+    setFreshVersion(res.version);
+    loadList();
+  };
+
+  const cont = async (prompt, user) => {
+    const res = await api(`/stories/${story.id}/continue`, {
+      method: "POST", body: { prompt, user, request_id: crypto.randomUUID() },
+    });
+    setLastAgents(res.agents || null);
+    setFreshVersion(res.version);
+    await loadStory(story.id);
+    loadList();
+  };
+
+  return (
+    <div className="wrap">
+      <Hero />
+      <Controls stories={stories} currentId={story?.id} onPick={pick} onStart={startStory} />
+      <div className="divider"><span>{story ? "Now reading" : "The reading room"}</span></div>
+      {story
+        ? <div className="main">
+            <StoryView story={story} connected={connected} freshVersion={freshVersion} onContinue={cont} />
+            <Sidebar bible={story.story_bible} lastAgents={lastAgents} />
+          </div>
+        : <div className="placeholder">
+            <p>Pick a story from the shelf, or start a new one.</p>
+          </div>}
+      <footer className="site-foot">
+        <span className="brand">Inkwell<i>.</i></span>
+        <span>FastAPI · NATS JetStream · PostgreSQL · React</span>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
