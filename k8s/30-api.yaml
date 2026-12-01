@@ -10,6 +10,7 @@ spec:
     metadata:
       labels: { app: api, tier: app }
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets: [{ name: regcred }]
       topologySpreadConstraints:
         - maxSkew: 1

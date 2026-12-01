@@ -10,6 +10,7 @@ spec:
     metadata:
       labels: { app: agent-plot, tier: agent }
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets: [{ name: regcred }]
       topologySpreadConstraints:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
@@ -43,6 +44,7 @@ spec:
     metadata:
       labels: { app: agent-character, tier: agent }
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets: [{ name: regcred }]
       topologySpreadConstraints:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
@@ -76,6 +78,7 @@ spec:
     metadata:
       labels: { app: agent-dialogue, tier: agent }
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets: [{ name: regcred }]
       topologySpreadConstraints:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
@@ -109,6 +112,7 @@ spec:
     metadata:
       labels: { app: agent-continuity, tier: agent }
     spec:
+      terminationGracePeriodSeconds: 30
       imagePullSecrets: [{ name: regcred }]
       topologySpreadConstraints:
         - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
