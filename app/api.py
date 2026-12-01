@@ -1,17 +1,19 @@
 
 import asyncio
 import json
+import os
 import uuid
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from common import connect_db, connect_nats, dumps, loads, now
 
 app = FastAPI(title="Multi-agent storytelling")
 state = {}
+INDEX = os.path.join(os.path.dirname(__file__), "static", "index.html")
 
 
 class NewStory(BaseModel):
@@ -35,6 +37,29 @@ async def startup():
 async def health():
     await state["db"].fetchval("SELECT 1")
     return {"ok": state["nc"].is_connected}
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    """The one-page React frontend."""
+    return FileResponse(INDEX)
+
+
+@app.get("/stories")
+async def list_stories():
+    rows = await state["db"].fetch(
+        """SELECT id, title, version, updated_at, left(content, 160) AS excerpt
+           FROM stories ORDER BY updated_at DESC LIMIT 50""")
+    return [dict(r) for r in rows]
+
+
+@app.get("/stories/{sid}/events")
+async def story_events(sid: int):
+    """Who prompted each passage, so the reader can show margin notes."""
+    rows = await state["db"].fetch(
+        """SELECT version, author, prompt, passage, created_at
+           FROM story_events WHERE story_id=$1 ORDER BY version""", sid)
+    return [dict(r) for r in rows]
 
 
 @app.post("/stories")
