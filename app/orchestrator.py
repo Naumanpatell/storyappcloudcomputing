@@ -1,15 +1,17 @@
 
 import asyncio
 import json
+import os
+import random
 import uuid
 
 import asyncpg
 from nats.js.api import ConsumerConfig
 
 from common import (ACK_WAIT, connect_db, connect_nats, dumps, keep_alive, loads, now,
-                    start_health_server)
+                    start_health_server, stop_on_sigterm)
 
-MAX_RETRIES = 3
+MAX_RETRIES = int(os.getenv("MAX_RETRIES", "8"))
 AGENT_TIMEOUT = 60
 OUTBOX_EVERY = 10
 WRITERS = ["plot", "character", "dialogue"]
@@ -168,16 +170,19 @@ async def process(nc, js, db, req):
             await publish_committed(js, db, update)
             return update
         print(f"conflict on story {story_id} v{story['version']}, retry {attempt}", flush=True)
+        await asyncio.sleep(random.uniform(0.1, 0.5))
     return {"ok": False, "error": "too many conflicts or agent timeouts, try again"}
 
 
 async def main():
+    stop = stop_on_sigterm()
     nc, js = await connect_nats()
     db = await connect_db()
     await start_health_server(lambda: nc.is_connected)
     sub = await js.pull_subscribe("story.request", durable="orchestrator", stream="REQUESTS",
                                   config=ConsumerConfig(ack_wait=ACK_WAIT))
-    asyncio.create_task(republish_outbox(js, db))
+    outbox = asyncio.create_task(republish_outbox(js, db))
+    running = set()
     print("orchestrator ready", flush=True)
 
     async def run(msg):
@@ -192,13 +197,22 @@ async def main():
         await nc.publish(req["reply_to"], dumps(result))
         await msg.ack()
 
-    while True:
+    while not stop.is_set():
         try:
             msgs = await sub.fetch(5, timeout=5)
         except asyncio.TimeoutError:
             continue
         for m in msgs:
-            asyncio.create_task(run(m))
+            t = asyncio.create_task(run(m))
+            running.add(t)
+            t.add_done_callback(running.discard)
+
+    print(f"orchestrator got SIGTERM, finishing {len(running)} request(s)", flush=True)
+    await asyncio.gather(*running, return_exceptions=True)
+    outbox.cancel()
+    await nc.close()
+    await db.close()
+    print("orchestrator stopped", flush=True)
 
 
 if __name__ == "__main__":

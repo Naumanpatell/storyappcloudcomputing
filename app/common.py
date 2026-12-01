@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import signal
 import time
 
 import asyncpg
@@ -24,6 +25,22 @@ STREAMS = {
 
 ACK_WAIT = 30
 HEARTBEAT_EVERY = 10
+
+
+def stop_on_sigterm() -> asyncio.Event:
+    """Return an Event that is set when the process gets SIGTERM (or Ctrl+C).
+
+    Kubernetes sends SIGTERM before killing a pod; the worker loops check this
+    Event, stop fetching, finish the current message and exit.
+    """
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except NotImplementedError:
+            signal.signal(sig, lambda *_: loop.call_soon_threadsafe(stop.set))
+    return stop
 
 
 def now() -> float:

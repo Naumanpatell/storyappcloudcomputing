@@ -6,7 +6,7 @@ import os
 from nats.js.api import ConsumerConfig
 
 from common import (ACK_WAIT, ask_llm, connect_nats, dumps, keep_alive, loads, now,
-                    start_health_server)
+                    start_health_server, stop_on_sigterm)
 
 ROLE = os.getenv("ROLE", "plot")
 
@@ -58,18 +58,21 @@ async def handle(nc, msg):
 
 
 async def main():
+    stop = stop_on_sigterm()
     nc, js = await connect_nats()
     await start_health_server(lambda: nc.is_connected)
     sub = await js.pull_subscribe(f"story.task.{ROLE}", durable=f"agent-{ROLE}", stream="TASKS",
                                   config=ConsumerConfig(ack_wait=ACK_WAIT))
     print(f"agent {ROLE} ready", flush=True)
-    while True:
+    while not stop.is_set():
         try:
             msgs = await sub.fetch(1, timeout=5)
         except asyncio.TimeoutError:
             continue
         for m in msgs:
             await handle(nc, m)
+    print(f"agent {ROLE} got SIGTERM, current task finished, closing", flush=True)
+    await nc.close()
 
 
 if __name__ == "__main__":
